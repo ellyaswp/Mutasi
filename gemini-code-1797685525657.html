@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MutasiGen — Ruang Belajar Interaktif IPA SMP</title>
+  <style>
+    :root {
+      --bg: #f4f3ff;
+      --surface: #ffffff;
+      --soft: #eef2ff;
+      --text: #1e1b4b;
+      --muted: #5b5882;
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --coral: #f97316;
+      --rose: #e11d48;
+      --amber: #d97706;
+      --ok: #0f766e;
+      --err: #be123c;
+      --border: #ddd6fe;
+      --radius: 18px;
+      --shadow: 0 12px 30px rgba(79, 70, 229, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #ffedd5 0%, var(--bg) 45%, #e0e7ff 100%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(125deg, #312e81, #4f46e5 52%, #ea580c);
+      color: #fff;
+      padding: 26px 20px;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+    header h1 { margin: 0 0 6px; font-size: clamp(1.65rem, 3.2vw, 2.3rem); }
+    header p { margin: 0; opacity: 0.95; }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 20px;
+      padding: 22px 0 56px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .app-layout { grid-template-columns: 1fr; } }
+
+    /* Sidebar bergaya aplikasi */
+    aside.app-sidebar {
+      position: sticky;
+      top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .id-banner {
+      background: linear-gradient(135deg, #eef2ff, #fff7ed);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .id-banner strong { display: block; font-size: 0.98rem; color: var(--primary-dark); }
+    .id-banner span { font-size: 0.82rem; color: var(--muted); }
+
+    .side-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .side-nav-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 6px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .side-nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .side-panel { display: none; }
+    .side-panel.active { display: block; }
+
+    .menu-stack { display: flex; flex-direction: column; gap: 6px; }
+    .side-link {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: #fafaff;
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .side-link.active { background: #e0e7ff; border-color: var(--primary); color: var(--primary-dark); }
+    .side-link:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    section.panel { display: none; }
+    section.panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 8px; color: var(--primary-dark); font-size: 1.32rem; }
+    .card h3 { margin: 16px 0 8px; font-size: 1.06rem; }
+
+    /* Beranda daftar isi berbentuk grid kartu */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .hub-card {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff 0%, #f8f7ff 100%);
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .hub-card:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--coral); }
+    .hub-card:disabled { opacity: 0.55; cursor: not-allowed; }
+    .hub-badge {
+      display: inline-block;
+      background: #ffedd5;
+      color: #9a3412;
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hub-card strong { display: block; font-size: 1.04rem; color: var(--primary-dark); margin-bottom: 4px; }
+    .hub-card p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+
+    .svg-box {
+      width: 100%;
+      background: #fafaff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin: 10px 0 14px;
+      overflow: hidden;
+    }
+    .svg-box svg { width: 100%; height: auto; display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .callout {
+      background: var(--soft);
+      border-left: 4px solid var(--primary);
+      padding: 13px 15px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .callout.coral { border-left-color: var(--coral); background: #fff7ed; }
+    .callout.amber { border-left-color: var(--amber); background: #fffbeb; }
+
+    label.q-label { display: block; font-weight: 600; margin: 12px 0 6px; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.94rem;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 9px; margin: 12px 0; align-items: center; }
+    button.btn {
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn:hover { background: var(--primary-dark); }
+    button.btn.coral { background: var(--coral); border-color: var(--coral); }
+    button.btn.ghost { background: #fff; color: var(--text); border-color: var(--border); }
+    button.btn.danger { background: #ffe4e6; color: var(--err); border-color: #fda4af; }
+    button.btn.small { padding: 5px 10px; font-size: 0.8rem; }
+
+    .dna-row { display: flex; flex-wrap: wrap; gap: 7px; padding: 14px; background: #fafaff; border: 1px solid var(--border); border-radius: 12px; }
+    .base {
+      width: 46px; height: 46px; border-radius: 10px;
+      display: grid; place-items: center; font-weight: 800;
+      background: #fff; border: 2px solid var(--border);
+    }
+    .base.mut { background: #fef3c7; border-color: var(--amber); color: #92400e; }
+    .base.ins { background: #ffedd5; border-color: var(--coral); color: #9a3412; }
+
+    .game-card { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 14px; padding: 16px; }
+    .score-pill { display: inline-block; background: var(--coral); color: #fff; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
+
+    .item-box {
+      border: 1px solid var(--border);
+      background: #fafaff;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 9px;
+      font-size: 0.84rem;
+    }
+    .item-actions { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+    .feedback { margin-top: 10px; padding: 11px 13px; border-radius: 10px; font-size: 0.92rem; display: none; }
+    .feedback.ok { display: block; background: #ccfbf1; color: var(--ok); border: 1px solid #5eead4; }
+    .feedback.err { display: block; background: #ffe4e6; color: var(--err); border: 1px solid #fda4af; }
+    .opt { display: block; margin: 6px 0; cursor: pointer; }
+    .check-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>MutasiGen</h1>
+      <p>Ruang Belajar Interaktif Mutasi Genetik — IPA SMP Kelas IX (Kurikulum Merdeka)</p>
+    </div>
+  </header>
+
+  <div class="wrap app-layout">
+    <!-- SIDEBAR APLIKASI: MENU, ARSIP, SAMPAH, IDENTITAS, PENGATURAN -->
+    <aside class="app-sidebar">
+      <div class="id-banner">
+        <strong id="sideIdName">Identitas Belum Diisi</strong>
+        <span id="sideIdMeta">Kelompok / Kelas • Klik tab Identitas</span>
+      </div>
+
+      <div class="side-nav">
+        <button class="side-nav-btn active" data-side="menu">Menu</button>
+        <button class="side-nav-btn" data-side="arsip">Arsip (<span id="cntActive">0</span>)</button>
+        <button class="side-nav-btn" data-side="sampah">Sampah (<span id="cntTrash">0</span>)</button>
+        <button class="side-nav-btn" data-side="identitas">Identitas</button>
+        <button class="side-nav-btn" data-side="pengaturan">Atur</button>
+      </div>
+
+      <div id="side-menu" class="side-panel active">
+        <div class="menu-stack">
+          <button class="side-link active" data-target="pemantik">0. Pertanyaan Pemantik</button>
+          <button class="side-link nav-locked" data-target="beranda" disabled>Beranda Daftar Isi</button>
+          <button class="side-link nav-locked" data-target="materi" disabled>1. Materi Mutasi</button>
+          <button class="side-link nav-locked" data-target="lab" disabled>2. Lab Detektif Mutasi</button>
+          <button class="side-link nav-locked" data-target="lkpd" disabled>3. E-LKPD</button>
+          <button class="side-link nav-locked" data-target="asesmen" disabled>4. Asesmen</button>
+          <button class="side-link nav-locked" data-target="refleksi" disabled>5. Game Refleksi</button>
+          <button class="side-link nav-locked" data-target="papan" disabled>6. Papan Kelas</button>
+        </div>
+      </div>
+
+      <div id="side-arsip" class="side-panel">
+        <div id="arsipList"></div>
+      </div>
+
+      <div id="side-sampah" class="side-panel">
+        <div id="sampahList"></div>
+      </div>
+
+      <div id="side-identitas" class="side-panel">
+        <label class="q-label" for="idNama">Nama Siswa / Anggota</label>
+        <input type="text" id="idNama" class="id-field" placeholder="Contoh: Rina, Budi" />
+        <label class="q-label" for="idKelompok">Kelompok</label>
+        <input type="text" id="idKelompok" class="id-field" placeholder="Contoh: Kelompok 2" />
+        <label class="q-label" for="idKelas">Kelas</label>
+        <input type="text" id="idKelas" class="id-field" placeholder="Contoh: IX-A" />
+        <div class="controls">
+          <button class="btn small" id="saveIdBtn">Simpan Identitas</button>
+        </div>
+        <div class="feedback" id="idFb"></div>
+      </div>
+
+      <div id="side-pengaturan" class="side-panel">
+        <label class="check-row">
+          <input type="checkbox" id="optAutosave" checked />
+          Autosave E-LKPD &amp; Identitas
+        </label>
+        <div class="controls">
+          <button class="btn ghost small" id="optUnlockBtn">Mode Guru (Buka Semua)</button>
+          <button class="btn danger small" id="optResetAllBtn">Reset Data Lokal</button>
+        </div>
+        <div class="feedback" id="optFb"></div>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main>
+      <!-- 0. PERTANYAAN PEMANTIK (KUNCI AWAL) -->
+      <section id="pemantik" class="panel active">
+        <div class="card">
+          <h2>Pertanyaan Pemantik (Wajib Dijawab Dulu)</h2>
+          <p>Jawab pertanyaan awal di bawah ini sesuai arahan modul ajar sebelum membuka beranda daftar isi.</p>
+          <div class="callout coral">
+            <strong>1. Analogi Resep:</strong> Jika satu kata pada resep masakan berubah atau terhapus, apa dampaknya pada hasil akhir?
+          </div>
+          <div class="callout">
+            <strong>2. Pengaruh Lingkungan:</strong> Mengapa paparan sinar UV berlebih atau asap rokok perlu diwaspadai oleh sel tubuh?
+          </div>
+          <label class="q-label" for="pemantikAns">Jawabanmu / kelompokmu:</label>
+          <textarea id="pemantikAns" placeholder="Tulis jawaban singkatmu di sini..."></textarea>
+          <div class="controls">
+            <button class="btn coral" id="unlockBtn">Simpan &amp; Masuk Beranda Daftar Isi</button>
+            <button class="btn ghost" id="bypassBtn">Mode Guru (Buka Semua)</button>
+          </div>
+          <div class="feedback" id="pemantikFb"></div>
+        </div>
+      </section>
+
+      <!-- BERANDA DAFTAR ISI (KARTU GRID, BUKAN BARIS LURUS) -->
+      <section id="beranda" class="panel">
+        <div class="card">
+          <h2>Beranda Daftar Isi MutasiGen</h2>
+          <p>Pilih bagian pembelajaran di bawah ini sesuai arahan guru dan modul ajar.</p>
+          <div class="hub-grid">
+            <button class="hub-card nav-locked" data-target="materi" disabled>
+              <span class="hub-badge">Bagian 1</span>
+              <strong>Materi Mutasi</strong>
+              <p>Pengertian, jenis utama, mutagen, dampak, dan contoh.</p>
+            </button>
+            <button class="hub-card nav-locked" data-target="lab" disabled>
+              <span class="hub-badge">Bagian 2</span>
+              <strong>Lab Detektif Mutasi</strong>
+              <p>Simulasi perubahan basa DNA secara langsung.</p>
+            </button>
+            <button class="hub-card nav-locked" data-target="lkpd" disabled>
+              <span class="hub-badge">Bagian 3</span>
+              <strong>E-LKPD Interaktif</strong>
+              <p>Lembar kerja autosave terhubung ke arsip sidebar.</p>
+            </button>
+            <button class="hub-card nav-locked" data-target="asesmen" disabled>
+              <span class="hub-badge">Bagian 4</span>
+              <strong>Asesmen</strong>
+              <p>Ukur pemahaman setelah mengikuti pembelajaran.</p>
+            </button>
+            <button class="hub-card nav-locked" data-target="refleksi" disabled>
+              <span class="hub-badge">Bagian 5</span>
+              <strong>Game Refleksi</strong>
+              <p>Permainan cepat Mitos atau Fakta.</p>
+            </button>
+            <button class="hub-card nav-locked" data-target="papan" disabled>
+              <span class="hub-badge">Bagian 6</span>
+              <strong>Papan Kelas</strong>
+              <p>Lihat hasil E-LKPD antar-kelompok dan guru.</p>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. MATERI -->
+      <section id="materi" class="panel">
+        <div class="card">
+          <h2>Materi Mutasi Genetik (SMP Kelas IX)</h2>
+
+          <div class="svg-box">
+            <svg viewBox="0 0 820 155" role="img" aria-label="Ilustrasi rantai DNA dan mutasi basa">
+              <rect width="820" height="155" rx="12" fill="#eef2ff" />
+              <text x="24" y="34" font-size="16" font-weight="700" fill="#312e81">DNA = Buku Petunjuk Sel</text>
+              <g transform="translate(24,58)">
+                <rect x="0" y="0" width="70" height="50" rx="10" fill="#4f46e5"/><text x="35" y="31" text-anchor="middle" fill="#fff" font-weight="700">A</text>
+                <rect x="80" y="0" width="70" height="50" rx="10" fill="#0ea5e9"/><text x="115" y="31" text-anchor="middle" fill="#fff" font-weight="700">T</text>
+                <rect x="160" y="0" width="78" height="50" rx="10" fill="#f97316"/><text x="199" y="31" text-anchor="middle" fill="#fff" font-weight="700">G → C</text>
+                <rect x="248" y="0" width="70" height="50" rx="10" fill="#7c3aed"/><text x="283" y="31" text-anchor="middle" fill="#fff" font-weight="700">C</text>
+                <rect x="328" y="0" width="70" height="50" rx="10" fill="#4f46e5"/><text x="363" y="31" text-anchor="middle" fill="#fff" font-weight="700">A</text>
+                <rect x="408" y="0" width="70" height="50" rx="10" fill="#0ea5e9"/><text x="443" y="31" text-anchor="middle" fill="#fff" font-weight="700">T</text>
+              </g>
+              <text x="515" y="88" font-size="14" fill="#1e1b4b">Perubahan permanen → Mutasi</text>
+            </svg>
+          </div>
+
+          <div class="callout">
+            <strong>1. Pengertian &amp; Konsep Dasar</strong>
+            Mutasi adalah perubahan permanen pada materi genetik (DNA/gen atau kromosom). Mutasi pada sel tubuh tidak diwariskan, sedangkan pada sel kelamin dapat diwariskan.
+          </div>
+
+          <div class="callout coral">
+            <strong>2. Jenis Utama Mutasi</strong>
+            <div class="svg-box">
+              <svg viewBox="0 0 820 125" role="img" aria-label="Diagram substitusi, insersi, dan delesi">
+                <rect width="820" height="125" rx="10" fill="#fff7ed" />
+                <rect x="18" y="18" width="250" height="88" rx="10" fill="#fff" stroke="#fed7aa"/>
+                <text x="34" y="46" font-size="14" font-weight="700" fill="#9a3412">Substitusi (Ganti)</text>
+                <text x="34" y="74" font-size="13" fill="#334155">A-T-[G]-C → A-T-[C]-C</text>
+
+                <rect x="285" y="18" width="250" height="88" rx="10" fill="#fff" stroke="#fed7aa"/>
+                <text x="301" y="46" font-size="14" font-weight="700" fill="#9a3412">Insersi (Sisip)</text>
+                <text x="301" y="74" font-size="13" fill="#334155">A-T-G-C → A-T-G-[A]-C</text>
+
+                <rect x="552" y="18" width="250" height="88" rx="10" fill="#fff" stroke="#fed7aa"/>
+                <text x="568" y="46" font-size="14" font-weight="700" fill="#9a3412">Delesi (Hapus)</text>
+                <text x="568" y="74" font-size="13" fill="#334155">A-[T]-G-C → A-G-C</text>
+              </svg>
+            </div>
+            <ul>
+              <li><strong>Mutasi Gen:</strong> Substitusi (ganti 1 basa), Insersi (sisip basa), Delesi (hapus basa).</li>
+              <li><strong>Mutasi Kromosom:</strong> Perubahan jumlah atau potongan kromosom.</li>
+            </ul>
+          </div>
+
+          <div class="callout">
+            <strong>3. Penyebab (Mutagen)</strong>
+            Faktor <strong>fisika</strong> (sinar UV, radiasi), <strong>kimia</strong> (zat kimia berbahaya, asap rokok), dan <strong>biologi</strong> (virus tertentu).
+          </div>
+
+          <div class="grid-2">
+            <div class="callout amber">
+              <strong>4. Dampak Mutasi</strong>
+              Bisa netral, merugikan (kelainan genetik), atau menguntungkan (variasi baru).
+            </div>
+            <div class="callout">
+              <strong>5. Contoh di Kehidupan</strong>
+              Kelainan: anemia sel sabit. Pemanfaatan: perakitan varietas tanaman unggul.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LAB DETEKTIF MUTASI -->
+      <section id="lab" class="panel">
+        <div class="card">
+          <h2>Lab Detektif Mutasi</h2>
+          <p>Klik jenis mutasi untuk melihat perubahan urutan basa dari <code>A - T - G - C - A - T</code>.</p>
+          <div class="controls">
+            <button class="btn ghost" data-mut="normal">Normal</button>
+            <button class="btn" data-mut="sub">Substitusi (G → C)</button>
+            <button class="btn coral" data-mut="ins">Insersi (+A)</button>
+            <button class="btn" data-mut="del">Delesi (-T)</button>
+          </div>
+          <div class="dna-row" id="dnaRow"></div>
+          <div class="callout" id="dnaDesc" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- 3. E-LKPD -->
+      <section id="lkpd" class="panel">
+        <div class="card">
+          <h2>E-LKPD Interaktif (Autosave)</h2>
+          <label class="q-label" for="lkpdA">Soal 1: Apa perbedaan delesi dan substitusi pada urutan DNA?</label>
+          <textarea id="lkpdA" data-title="Soal 1 (Delesi vs Substitusi)" class="lkpd-field" placeholder="Tulis jawabanmu..."></textarea>
+
+          <label class="q-label" for="lkpdB">Soal 2: Sebutkan 2 mutagen dan contoh dampak/pemanfaatannya.</label>
+          <textarea id="lkpdB" data-title="Soal 2 (Mutagen & Dampak)" class="lkpd-field" placeholder="Tulis jawabanmu..."></textarea>
+
+          <div class="controls">
+            <button class="btn coral" id="submitBoardBtn">Kumpulkan ke Papan Kelas</button>
+            <span id="autoStatus" style="font-size:0.85rem;color:var(--muted);">Autosave aktif</span>
+          </div>
+          <div class="feedback" id="lkpdFb"></div>
+        </div>
+      </section>
+
+      <!-- 4. ASESMEN -->
+      <section id="asesmen" class="panel">
+        <div class="card">
+          <h2>Asesmen Pemahaman</h2>
+          <p>1. Perubahan satu basa DNA menjadi basa lain disebut...</p>
+          <label class="opt"><input type="radio" name="a1" value="a" /> A. Substitusi</label>
+          <label class="opt"><input type="radio" name="a1" value="b" /> B. Delesi</label>
+          <label class="opt"><input type="radio" name="a1" value="c" /> C. Transpirasi</label>
+
+          <p style="margin-top:14px;">2. Pernyataan yang paling tepat tentang mutasi adalah...</p>
+          <label class="opt"><input type="radio" name="a2" value="a" /> A. Selalu mematikan semua sel</label>
+          <label class="opt"><input type="radio" name="a2" value="b" /> B. Bisa netral, merugikan, atau bermanfaat</label>
+          <label class="opt"><input type="radio" name="a2" value="c" /> C. Hanya dipicu oleh air</label>
+
+          <div class="controls">
+            <button class="btn" id="gradeBtn">Cek Nilai Asesmen</button>
+          </div>
+          <div class="feedback" id="gradeFb"></div>
+        </div>
+      </section>
+
+      <!-- 5. GAME REFLEKSI -->
+      <section id="refleksi" class="panel">
+        <div class="card">
+          <h2>Game Refleksi: Mitos atau Fakta?</h2>
+          <div class="game-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong id="gameQ">Memuat...</strong>
+              <span class="score-pill" id="gameScore">Skor: 0</span>
+            </div>
+            <div class="controls">
+              <button class="btn coral" id="pickMyth">Mitos</button>
+              <button class="btn" id="pickFact">Fakta</button>
+              <button class="btn ghost" id="nextGame">Soal Berikutnya</button>
+            </div>
+            <div class="feedback" id="gameFb"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PAPAN KELAS -->
+      <section id="papan" class="panel">
+        <div class="card">
+          <h2>Papan Kumpulan E-LKPD Kelas</h2>
+          <p>Hasil yang dikumpulkan tampil di sini agar bisa dibaca kelompok lain dan guru (lokal di browser ini).</p>
+          <div id="boardList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const KEY = "mutasigen_app_v2";
+    const def = {
+      unlocked: false,
+      autosave: true,
+      pemantik: "",
+      identity: { nama: "", kelompok: "", kelas: "" },
+      fields: { lkpdA: "", lkpdB: "" },
+      trash: [],
+      board: []
+    };
+    let state = (() => {
+      try { return { ...def, ...JSON.parse(localStorage.getItem(KEY) || "{}"), identity: { ...def.identity, ...(JSON.parse(localStorage.getItem(KEY) || "{}").identity || {}) }, fields: { ...def.fields, ...(JSON.parse(localStorage.getItem(KEY) || "{}").fields || {}) } }; }
+      catch (_) { return structuredClone(def); }
+    })();
+
+    const save = () => {
+      if (state.autosave) localStorage.setItem(KEY, JSON.stringify(state));
+      renderIdentityBanner();
+      renderArsipSampah();
+      renderBoard();
+    };
+
+    // Navigasi menu & beranda
+    const panels = document.querySelectorAll("section.panel");
+    function setUnlocked(v) {
+      state.unlocked = v;
+      document.querySelectorAll(".nav-locked").forEach((el) => { el.disabled = !v; });
+      save();
+    }
+    function openSection(id) {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const trigger = document.querySelector(`.side-link[data-target="${id}"]`);
+      if (trigger && trigger.disabled) return;
+      panels.forEach((p) => p.classList.remove("active"));
+      target.classList.add("active");
+      document.querySelectorAll(".side-link").forEach((b) => b.classList.toggle("active", b.dataset.target === id));
+    }
+    document.querySelectorAll("[data-target]").forEach((btn) => {
+      btn.addEventListener("click", () => openSection(btn.dataset.target));
+    });
+
+    // Tab Sidebar
+    document.querySelectorAll(".side-nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".side-nav-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".side-panel").forEach((p) => p.classList.remove("active"));
+        document.getElementById(`side-${btn.dataset.side}`).classList.add("active");
+      });
+    });
+
+    // Identitas
+    const idNama = document.getElementById("idNama");
+    const idKelompok = document.getElementById("idKelompok");
+    const idKelas = document.getElementById("idKelas");
+    idNama.value = state.identity.nama;
+    idKelompok.value = state.identity.kelompok;
+    idKelas.value = state.identity.kelas;
+
+    function renderIdentityBanner() {
+      const n = state.identity.nama.trim() || "Identitas Belum Diisi";
+      const k = [state.identity.kelompok.trim(), state.identity.kelas.trim()].filter(Boolean).join(" • ") || "Kelompok / Kelas";
+      document.getElementById("sideIdName").textContent = n;
+      document.getElementById("sideIdMeta").textContent = k;
+    }
+    document.getElementById("saveIdBtn").addEventListener("click", () => {
+      state.identity = { nama: idNama.value, kelompok: idKelompok.value, kelas: idKelas.value };
+      save();
+      const fb = document.getElementById("idFb");
+      fb.className = "feedback ok";
+      fb.textContent = "Identitas tersimpan.";
+    });
+
+    // Pengaturan
+    const optAutosave = document.getElementById("optAutosave");
+    optAutosave.checked = Boolean(state.autosave);
+    optAutosave.addEventListener("change", () => {
+      state.autosave = optAutosave.checked;
+      document.getElementById("autoStatus").textContent = state.autosave ? "Autosave aktif" : "Autosave nonaktif";
+      if (state.autosave) save();
+    });
+    document.getElementById("optUnlockBtn").addEventListener("click", () => {
+      setUnlocked(true);
+      openSection("beranda");
+    });
+    document.getElementById("optResetAllBtn").addEventListener("click", () => {
+      localStorage.removeItem(KEY);
+      state = structuredClone(def);
+      idNama.value = ""; idKelompok.value = ""; idKelas.value = "";
+      document.getElementById("pemantikAns").value = "";
+      document.getElementById("lkpdA").value = "";
+      document.getElementById("lkpdB").value = "";
+      setUnlocked(false);
+      openSection("pemantik");
+    });
+
+    // Pemantik
+    const pemEl = document.getElementById("pemantikAns");
+    pemEl.value = state.pemantik;
+    setUnlocked(Boolean(state.unlocked));
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      const val = pemEl.value.trim();
+      const fb = document.getElementById("pemantikFb");
+      if (val.length < 6) {
+        fb.className = "feedback err";
+        fb.textContent = "Isi jawaban pemantik dulu ya.";
+        return;
+      }
+      state.pemantik = val;
+      setUnlocked(true);
+      fb.className = "feedback ok";
+      fb.textContent = "Tersimpan! Membuka beranda daftar isi...";
+      openSection("beranda");
+    });
+    document.getElementById("bypassBtn").addEventListener("click", () => {
+      setUnlocked(true);
+      openSection("beranda");
+    });
+
+    // Lab Detektif
+    const baseSeq = ["A", "T", "G", "C", "A", "T"];
+    function drawLab(mode) {
+      const row = document.getElementById("dnaRow");
+      const desc = document.getElementById("dnaDesc");
+      row.innerHTML = "";
+      let items = baseSeq.map((ch) => ({ ch, cls: "" }));
+      let text = "Normal: urutan basa belum berubah.";
+      if (mode === "sub") { items[2] = { ch: "C", cls: "mut" }; text = "Substitusi: G diganti C (jumlah basa tetap 6)."; }
+      if (mode === "ins") { items.splice(3, 0, { ch: "A", cls: "ins" }); text = "Insersi: A menyisip sehingga panjang bertambah."; }
+      if (mode === "del") { items.splice(1, 1); text = "Delesi: T terhapus sehingga urutan memendek."; }
+      items.forEach(({ ch, cls }) => {
+        const d = document.createElement("div");
+        d.className = `base ${cls}`;
+        d.textContent = ch;
+        row.appendChild(d);
+      });
+      desc.textContent = text;
+    }
+    document.querySelectorAll("[data-mut]").forEach((b) => b.addEventListener("click", () => drawLab(b.dataset.mut)));
+    drawLab("normal");
+
+    // E-LKPD + Arsip + Sampah
+    const fieldEls = Array.from(document.querySelectorAll(".lkpd-field"));
+    fieldEls.forEach((el) => { el.value = state.fields[el.id] || ""; });
+    fieldEls.forEach((el) => {
+      el.addEventListener("input", () => {
+        state.fields[el.id] = el.value;
+        save();
+      });
+    });
+
+    function renderArsipSampah() {
+      const arsipBox = document.getElementById("arsipList");
+      const sampahBox = document.getElementById("sampahList");
+      const active = fieldEls.map((el) => ({ id: el.id, title: el.dataset.title, text: (state.fields[el.id] || "").trim() })).filter((x) => x.text);
+
+      document.getElementById("cntActive").textContent = active.length;
+      document.getElementById("cntTrash").textContent = state.trash.length;
+
+      arsipBox.innerHTML = active.length
+        ? active.map((it) => `<div class="item-box"><strong>${it.title}</strong><div>${it.text}</div><div class="item-actions"><button class="btn danger small" data-trash="${it.id}">Buang ke Sampah</button></div></div>`).join("")
+        : '<div class="item-box">Belum ada jawaban tersimpan.</div>';
+
+      arsipBox.querySelectorAll("[data-trash]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.trash;
+          const el = document.getElementById(id);
+          const text = (state.fields[id] || "").trim();
+          if (!text) return;
+          state.trash.unshift({ id, title: el.dataset.title, text });
+          state.fields[id] = "";
+          el.value = "";
+          save();
+        });
+      });
+
+      sampahBox.innerHTML = state.trash.length
+        ? state.trash.map((it, i) => `<div class="item-box"><strong>${it.title}</strong><div>${it.text}</div><div class="item-actions"><button class="btn small" data-restore="${i}">Pulihkan</button><button class="btn danger small" data-del="${i}">Hapus Permanen</button></div></div>`).join("")
+        : '<div class="item-box">Tempat sampah kosong.</div>';
+
+      sampahBox.querySelectorAll("[data-restore]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.restore);
+          const item = state.trash[i];
+          if (!item) return;
+          state.fields[item.id] = item.text;
+          document.getElementById(item.id).value = item.text;
+          state.trash.splice(i, 1);
+          save();
+        });
+      });
+      sampahBox.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.trash.splice(Number(btn.dataset.del), 1);
+          save();
+        });
+      });
+    }
+
+    // Papan Kelas
+    document.getElementById("submitBoardBtn").addEventListener("click", () => {
+      const a1 = (state.fields.lkpdA || "").trim();
+      const a2 = (state.fields.lkpdB || "").trim();
+      const fb = document.getElementById("lkpdFb");
+      if (!a1 && !a2) { fb.className = "feedback err"; fb.textContent = "Isi minimal satu soal E-LKPD dulu."; return; }
+      const label = [state.identity.kelompok, state.identity.kelas, state.identity.nama].map((s) => (s || "").trim()).filter(Boolean).join(" — ") || "Kelompok";
+      state.board.unshift({ label, a1, a2, time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) });
+      save();
+      fb.className = "feedback ok";
+      fb.textContent = "Terkumpul ke Papan Kelas!";
+    });
+
+    function renderBoard() {
+      const box = document.getElementById("boardList");
+      box.innerHTML = state.board.length
+        ? state.board.map((r) => `<div class="item-box"><strong>${r.label}</strong> <span style="color:var(--muted);">(${r.time})</span><div><strong>Soal 1:</strong> ${r.a1 || "-"}</div><div><strong>Soal 2:</strong> ${r.a2 || "-"}</div></div>`).join("")
+        : '<div class="item-box">Belum ada kelompok yang mengumpulkan.</div>';
+    }
+
+    // Asesmen
+    document.getElementById("gradeBtn").addEventListener("click", () => {
+      const k = { a1: "a", a2: "b" };
+      let benar = 0;
+      Object.keys(k).forEach((n) => {
+        const p = document.querySelector(`input[name="${n}"]:checked`);
+        if (p && p.value === k[n]) benar++;
+      });
+      const skor = Math.round((benar / 2) * 100);
+      const fb = document.getElementById("gradeFb");
+      fb.className = skor >= 50 ? "feedback ok" : "feedback err";
+      fb.textContent = `Skor: ${skor}/100 (${benar}/2 benar). Kunci: 1-A, 2-B.`;
+    });
+
+    // Game Refleksi
+    const bank = [
+      { q: "Semua mutasi pasti mematikan.", ans: "myth", exp: "Mitos: ada mutasi netral dan bermanfaat." },
+      { q: "Sinar UV berlebih bisa memicu mutasi.", ans: "fact", exp: "Fakta: sinar UV adalah mutagen fisika." },
+      { q: "Delesi berarti menyisipkan basa baru.", ans: "myth", exp: "Mitos: delesi berarti penghapusan basa." }
+    ];
+    let gIdx = 0, gScore = 0;
+    function drawGame() {
+      document.getElementById("gameQ").textContent = `${gIdx + 1}/${bank.length}: ${bank[gIdx].q}`;
+      document.getElementById("gameFb").className = "feedback";
+    }
+    function ansGame(pick) {
+      const fb = document.getElementById("gameFb");
+      if (pick === bank[gIdx].ans) { gScore += 10; fb.className = "feedback ok"; fb.textContent = `Benar! ${bank[gIdx].exp}`; }
+      else { fb.className = "feedback err"; fb.textContent = `Kurang tepat. ${bank[gIdx].exp}`; }
+      document.getElementById("gameScore").textContent = `Skor: ${gScore}`;
+    }
+    document.getElementById("pickMyth").onclick = () => ansGame("myth");
+    document.getElementById("pickFact").onclick = () => ansGame("fact");
+    document.getElementById("nextGame").onclick = () => { gIdx = (gIdx + 1) % bank.length; drawGame(); };
+    drawGame();
+
+    renderIdentityBanner();
+    renderArsipSampah();
+    renderBoard();
+  </script>
+</body>
+</html>
